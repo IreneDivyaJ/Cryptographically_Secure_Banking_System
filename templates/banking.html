@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Banking Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f8;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .role-badge {
+            background: #4b0082;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        .logout a {
+            text-decoration: none;
+            color: #4b0082;
+            font-weight: bold;
+        }
+
+        .grid {
+            display: flex;
+            flex-direction: column;   /* stack vertically */
+            gap: 30px;                /* space between boxes */
+            max-width: 900px;         /* optional: keeps it neat */
+        }
+
+
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            min-height: 180px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #4b0082;
+        }
+
+        .card button {
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: #4b0082;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .output {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 8px;
+        }
+
+        .note {
+            font-size: 13px;
+            margin-top: 8px;
+            color: #555;
+        }
+
+        .section-title {
+            grid-column: 1 / -1;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        .timeline {
+            position: relative;
+            margin-top: 15px;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #4b0082;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            background: #4b0082;
+            border-radius: 50%;
+        }
+
+        .timeline-content {
+            background: #f9f7fc;
+            padding: 10px 14px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .role-box {
+            background: #f9f7fc;
+            border-left: 6px solid #4b0082;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .role-box h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #4b0082;
+        }
+
+        .permission {
+            display: inline-block;
+            background: #e9ddff;
+            color: #4b0082;
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 13px;
+            margin: 4px 4px 0 0;
+        }
+
+
+    </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div>
+        <h2>Welcome, {{ username }}</h2>
+        <div class="role-badge">Role: {{ role }}</div>
+    </div>
+    <div class="logout">
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="grid">
+
+    <!-- COMMON -->
+    <div class="card">
+    <h3>Account Overview</h3>
+
+    {% if role == 'admin' %}
+    <p>
+        As part of role-based access control, the <b>Admin</b> role has the highest
+        level of authorization in the banking system. The Admin is responsible for
+        verifying digital signatures, demonstrating encryption and decryption of
+        sensitive data, and managing secure data encoding operations.
+        <br><br>
+        These privileges are restricted to the Admin role to enforce security
+        policies and prevent unauthorized access to critical banking functions.
+    </p>
+
+    {% elif role == 'staff' %}
+    <p>
+        As part of role-based access control, the <b>Staff</b> role is authorized
+        to monitor and verify banking transactions. Staff users can verify digital
+        signatures to ensure transaction integrity and detect any data tampering.
+        <br><br>
+        This role is restricted from accessing encryption keys or administrative
+        operations to maintain separation of duties.
+    </p>
+
+    {% elif role == 'customer' %}
+    <p>
+        As part of role-based access control, the <b>Customer</b> role is permitted
+        to access personal banking services such as viewing account balance and
+        performing money transfers.
+        <br><br>
+        Customers are restricted from security and administrative functions to
+        protect sensitive system operations.
+    </p>
+    {% endif %}
+
+    </div>
+
+
+    <!-- CUSTOMER -->
+    {% if role == 'customer' %}
+    <div class="section-title">Banking Operations</div>
+
+    <div class="card">
+        <h3>View Balance</h3>
+        <button onclick="fetchBalance()">Show Balance</button>
+        <div id="balance-output" class="output"></div>
+    </div>
+
+    <div class="card">
+        <h3>Transfer Money</h3>
+        <input type="number" id="transfer-amount" placeholder="Enter amount">
+        <button onclick="doTransfer()">Transfer</button>
+        <div id="transfer-output" class="output"></div>
+        <div class="note">Transactions are protected using encryption.</div>
+    </div>
+
+    <div class="card">
+    <h3>Transaction History</h3>
+
+    <table style="width:100%; border-collapse: collapse; margin-top: 10px;">
+        <thead>
+            <tr style="background:#f0e6fa;">
+                <th style="padding:10px; border:1px solid #ddd;">Date</th>
+                <th style="padding:10px; border:1px solid #ddd;">Time</th>
+                <th style="padding:10px; border:1px solid #ddd;">Amount (₹)</th>
+                <th style="padding:10px; border:1px solid #ddd;">Type</th>
+                <th style="padding:10px; border:1px solid #ddd;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">25-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">10:45 AM</td>
+                <td style="padding:8px; border:1px solid #ddd;">5,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color:green;"><b>Success</b></td>
+            </tr>
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">24-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">6:30 PM</td>
+                <td style="padding:8px; border:1px solid #ddd;">2,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color:green;"><b>Success</b></td>
+            </tr>
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">23-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">9:15 AM</td>
+                <td style="padding:8px; border:1px solid #ddd;">1,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color:orange;"><b>Pending</b></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        Transaction details are recorded with date and time for audit and tracking purposes.
+    </div>
+    </div>
+
+    <div class="card">
+        <h3>Last Transaction Status</h3>
+        <p><b>Transaction:</b> ₹5000 → Account X</p>
+        <p><b>Date:</b> 25-01-2026</p>
+        <p><b>Time:</b> 10:45 AM</p>
+        <p><b>Status:</b> <span style="color:green;"><b>Completed</b></span></p>
+    </div>
+
+    <div class="card">
+        <h3>Update Profile</h3>
+        <input type="text" placeholder="Update email">
+        <button onclick="showProfileMsg()">Save</button>
+        <div id="profile-msg" class="output"></div>
+    </div>
+
+
+    {% endif %}
+
+    <!-- STAFF -->
+    {% if role == 'staff' %}
+    <div class="section-title">Security Operations</div>
+
+    <div class="card">
+        <h3>Verify Transaction</h3>
+        <input type="text" id="txn-msg" value="Transfer ₹5000 to Account X">
+        <button onclick="verifySignature()">Verify Signature</button>
+        <div id="verify-output" class="output"></div>
+    </div>
+
+    <div class="card">
+        <h3>Generate Transaction Hash</h3>
+        <input type="text" id="hash-msg" placeholder="Enter transaction details">
+        <button onclick="generateHash()">Generate Hash</button>
+        <div id="hash-output" class="output"></div>
+    </div>
+
+    <div class="card">
+    <h3>Transaction Review</h3>
+
+    <table style="width:100%; border-collapse: collapse; margin-top: 12px;">
+        <thead>
+            <tr style="background:#f0e6fa;">
+                <th style="padding:10px; border:1px solid #ddd;">Date</th>
+                <th style="padding:10px; border:1px solid #ddd;">Time</th>
+                <th style="padding:10px; border:1px solid #ddd;">Account Holder</th>
+                <th style="padding:10px; border:1px solid #ddd;">Amount (₹)</th>
+                <th style="padding:10px; border:1px solid #ddd;">Transaction Type</th>
+                <th style="padding:10px; border:1px solid #ddd;">Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">25-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">10:30 AM</td>
+                <td style="padding:8px; border:1px solid #ddd;">R. Kumar</td>
+                <td style="padding:8px; border:1px solid #ddd;">5,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color: green; font-weight: bold;">
+                    Success
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">25-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">11:15 AM</td>
+                <td style="padding:8px; border:1px solid #ddd;">A. Mehta</td>
+                <td style="padding:8px; border:1px solid #ddd;">12,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color: orange; font-weight: bold;">
+                    Pending
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">24-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">04:45 PM</td>
+                <td style="padding:8px; border:1px solid #ddd;">S. Iyer</td>
+                <td style="padding:8px; border:1px solid #ddd;">9,000</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color: red; font-weight: bold;">
+                    Flagged
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">24-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">02:10 PM</td>
+                <td style="padding:8px; border:1px solid #ddd;">P. Sharma</td>
+                <td style="padding:8px; border:1px solid #ddd;">3,500</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color: green; font-weight: bold;">
+                    Success
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding:8px; border:1px solid #ddd;">23-01-2026</td>
+                <td style="padding:8px; border:1px solid #ddd;">09:05 AM</td>
+                <td style="padding:8px; border:1px solid #ddd;">N. Verma</td>
+                <td style="padding:8px; border:1px solid #ddd;">7,800</td>
+                <td style="padding:8px; border:1px solid #ddd;">Transfer</td>
+                <td style="padding:8px; border:1px solid #ddd; color: orange; font-weight: bold;">
+                    Pending
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="note">
+        Staff review transactions along with account holder details to verify
+        integrity, detect anomalies, and ensure compliance.
+    </div>
+</div>
+
+
+    <div class="note">
+        Staff review time-stamped transactions to verify integrity and identify
+        pending or suspicious activities.
+    </div>
+    </div>
+
+    {% endif %}
+
+    
+    <!-- ADMIN -->
+    {% if role == 'admin' %}
+    <div class="section-title">Security Operations</div>
+    
+    <div class="card">
+    <h3>Role & Permission Overview</h3>
+
+    <div class="role-grid">
+
+        <!-- ADMIN -->
+        <div class="role-box">
+            <h4>Admin</h4>
+            <span class="permission">Encryption</span>
+            <span class="permission">Decryption</span>
+            <span class="permission">Encoding</span>
+            <span class="permission">Decoding</span>
+            <span class="permission">Digital Signature Verification</span>
+            <span class="permission">Security Audit</span>
+        </div>
+
+        <!-- STAFF -->
+        <div class="role-box">
+            <h4>Staff</h4>
+            <span class="permission">Verify Transaction</span>
+            <span class="permission">Transaction Review</span>
+            <span class="permission">Hash Verification</span>
+        </div>
+
+        <!-- CUSTOMER -->
+        <div class="role-box">
+            <h4>Customer</h4>
+            <span class="permission">View Balance</span>
+            <span class="permission">Fund Transfer</span>
+            <span class="permission">Transaction History</span>
+            <span class="permission">Profile Update (Request)</span>
+        </div>
+
+    </div>
+
+    <div class="note">
+        This visual access control matrix represents role-based permissions enforced
+        throughout the banking system.
+    </div>
+</div>
+
+
+    <div class="card">
+        <h3>Signature Verification</h3>
+        <input type="text" id="txn-msg" value="Transfer ₹5000 to Account X">
+        <button onclick="verifySignature()">Verify Signature</button>
+        <div id="verify-output" class="output"></div>
+    </div>
+
+    <div class="card">
+    <h3>Encryption/Decryption Demo</h3>
+
+    <input type="text" id="plain-msg" placeholder="Enter plaintext">
+    <button onclick="encryptData()">Encrypt</button>
+
+    <br><br>
+
+    <input type="text" id="encrypted-msg" placeholder="Enter encrypted text">
+    <button onclick="decryptData()">Decrypt</button>
+
+    <div id="enc-output" class="output"></div>
+    </div>
+
+    <div class="card">
+        <h3>Encoding / Decoding (Base64)</h3>
+        <input type="text" id="encode-msg" placeholder="Enter text to encode">
+        <button onclick="encodeData()">Encode</button>
+        <br><br>
+        <input type="text" id="decode-msg" placeholder="Enter Base64 to decode">
+        <button onclick="decodeData()">Decode</button>
+        <div id="encode-output" class="output"></div>
+    </div>
+
+    <div class="card">
+    <h3>Security Audit Log</h3>
+
+    <div class="timeline">
+
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <div class="timeline-time">25-01-2026 • 11:20 AM</div>
+                <b>Transaction Verified</b><br>
+                Staff verified a transaction of ₹5,000 for Account X.
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <div class="timeline-time">25-01-2026 • 10:45 AM</div>
+                <b>Encryption Operation</b><br>
+                Admin performed encryption and decryption on sensitive data.
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <div class="timeline-time">24-01-2026 • 06:30 PM</div>
+                <b>Fund Transfer Initiated</b><br>
+                Customer initiated a transfer of ₹2,000.
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <div class="timeline-time">24-01-2026 • 02:10 PM</div>
+                <b>Transaction Flagged</b><br>
+                A transaction of ₹9,000 was flagged for review.
+            </div>
+        </div>
+
+    </div>
+
+    <div class="note">
+        Security audit logs are maintained by administrators to monitor system
+        activity, ensure accountability, and support incident analysis.
+    </div>
+</div>
+    {% endif %}
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+function fetchBalance() {
+    fetch('/balance')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('balance-output').innerText =
+                "Current Balance: ₹" + data.balance;
+        });
+}
+
+function doTransfer() {
+    const amount = document.getElementById('transfer-amount').value;
+    fetch('/transfer', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'amount=' + amount
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('transfer-output').innerText = data.message;
+    });
+}
+
+function verifySignature() {
+    const message = document.getElementById('txn-msg').value;
+    fetch('/verify_signature', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'message=' + encodeURIComponent(message)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('verify-output').innerHTML =
+            "<b>Result:</b> " + data.result;
+    });
+}
+
+function encryptData() {
+    const msg = document.getElementById('plain-msg').value;
+    fetch('/encrypt_only', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'message=' + encodeURIComponent(msg)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('enc-output').innerHTML =
+            "<b>Encrypted:</b><br>" + data.encrypted;
+    });
+}
+
+function decryptData() {
+    const enc = document.getElementById('encrypted-msg').value;
+    fetch('/decrypt_only', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'encrypted=' + encodeURIComponent(enc)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('enc-output').innerHTML =
+            data.decrypted
+            ? "<b>Decrypted:</b><br>" + data.decrypted
+            : "<b>Error:</b> Invalid encrypted data";
+    });
+}
+
+function encodeData() {
+    const msg = document.getElementById('encode-msg').value;
+    fetch('/encode', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'message=' + encodeURIComponent(msg)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('encode-output').innerHTML =
+            "<b>Encoded:</b> " + data.encoded;
+    });
+}
+
+function decodeData() {
+    const encoded = document.getElementById('decode-msg').value;
+    fetch('/decode', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'encoded=' + encodeURIComponent(encoded)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('encode-output').innerHTML =
+            "<b>Decoded:</b> " + data.decoded;
+    });
+}
+
+function generateHash() {
+    const msg = document.getElementById('hash-msg').value;
+    fetch('/generate_hash', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'message=' + encodeURIComponent(msg)
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById('hash-output').innerHTML =
+            "<b>SHA-256 Hash:</b><br>" + data.hash;
+    });
+}
+
+function showProfileMsg() {
+    document.getElementById("profile-msg").innerHTML =
+        "<span style='color:green;'><b>Profile update request submitted.</b><br>Please re-authenticate to apply changes.</span>";
+}
+
+</script>
+
+</body>
+</html>

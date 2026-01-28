@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MFA Verification</title>
+    <style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(120deg, #3a006b, #1e6fd9);
+        font-family: 'Segoe UI', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card {
+        background: white;
+        width: 360px;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        animation: slideIn 0.8s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(40px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    h2 {
+        text-align: center;
+        color: #4b0082;
+        margin-bottom: 10px;
+    }
+
+    p {
+        font-size: 14px;
+        color: #555;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        background: #4b0082;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 15px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #3a006b;
+    }
+
+    .error {
+        color: red;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .logout {
+        text-align: center;
+        margin-top: 15px;
+        font-size: 13px;
+    }
+
+    .logout a {
+        color: #4b0082;
+        text-decoration: none;
+    }
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Multi-Factor Authentication</h2>
+    <p>An additional verification step to secure your account.</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/generate_otp">
+        <button type="submit">Generate OTP</button>
+    </form>
+
+    <form method="POST" action="/verify_otp">
+        <input type="number" name="otp" placeholder="Enter OTP" required>
+        <button type="submit">Verify OTP</button>
+    </form>
+
+    <div class="logout">
+        <a href="/logout">Logout</a>
+    </div>
+</div>
+
+</body>
+</html>
